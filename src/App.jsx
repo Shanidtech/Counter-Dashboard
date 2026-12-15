@@ -11,15 +11,18 @@ import { useState } from "react";
 function App() {
   const [count, setCount] = useState(0);
   const [initialValue, setInitialValue] = useState(0);
+  const [step, setStep] = useState(1);
   const [initialInput, setInitialInput] = useState("0");
+  const [stepInput, setStepInput] = useState("1");
   const [initialError, setInitialError] = useState("");
+  const [stepError, setStepError] = useState("");
   const [settingsMessage, setSettingsMessage] = useState("");
 
   const increment = () => {
-    setCount((prev) => prev + 1);
+    setCount((prev) => prev + step);
   };
   const decrement = () => {
-    setCount((prev) => prev - 1);
+    setCount((prev) => prev - step);
   };
   const reset = () => {
     setCount(initialValue);
@@ -28,6 +31,12 @@ function App() {
   const handleInitialValueChange = (event) => {
     setInitialInput(event.target.value);
     setInitialError("");
+    setSettingsMessage("");
+  };
+
+  const handleStepChange = (event) => {
+    setStepInput(event.target.value);
+    setStepError("");
     setSettingsMessage("");
   };
 
@@ -51,6 +60,28 @@ function App() {
     setCount(parsedValue);
     setInitialError("");
     setSettingsMessage(`Initial value updated to ${parsedValue}.`);
+  };
+
+  const applyStep = (event) => {
+    event.preventDefault();
+
+    const trimmedValue = stepInput.trim();
+    const parsedValue = Number(trimmedValue);
+
+    if (
+      trimmedValue === "" ||
+      !/^\d+$/.test(trimmedValue) ||
+      parsedValue < 1 ||
+      !Number.isSafeInteger(parsedValue)
+    ) {
+      setStepError("Enter a positive whole number, such as 1 or 5.");
+      setSettingsMessage("");
+      return;
+    }
+
+    setStep(parsedValue);
+    setStepError("");
+    setSettingsMessage(`Step value updated to ${parsedValue}.`);
   };
 
   return (
@@ -113,7 +144,7 @@ function App() {
               <Settings className="text-purple-400 mb-4" />
               <h3 className="font-semibold">Counter Settings</h3>
               <p className="text-gray-400 text-sm mt-2">
-                Choose the value used when the counter starts or resets.
+                Choose the initial value and how much each action changes it.
               </p>
 
               <form onSubmit={applyInitialValue} className="mt-5">
@@ -158,6 +189,47 @@ function App() {
                 {settingsMessage && (
                   <p role="status" className="mt-2 text-sm text-emerald-300">
                     {settingsMessage}
+                  </p>
+                )}
+              </form>
+
+              <form onSubmit={applyStep} className="mt-6 border-t border-white/10 pt-5">
+                <label
+                  htmlFor="step-value"
+                  className="mb-2 block text-sm font-medium text-gray-200"
+                >
+                  Custom step value
+                </label>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <input
+                    id="step-value"
+                    type="text"
+                    inputMode="numeric"
+                    value={stepInput}
+                    onChange={handleStepChange}
+                    aria-describedby="step-value-help step-value-error"
+                    aria-invalid={Boolean(stepError)}
+                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-gray-500 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/30"
+                    placeholder="Enter a positive whole number"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500/20 px-4 py-3 font-medium text-blue-100 transition hover:bg-blue-500/30 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  >
+                    <Zap size={17} aria-hidden="true" />
+                    Apply
+                  </button>
+                </div>
+                <p id="step-value-help" className="mt-2 text-xs text-gray-500">
+                  Current step: {step}. Increase and decrease use this value.
+                </p>
+                {stepError && (
+                  <p
+                    id="step-value-error"
+                    role="alert"
+                    className="mt-2 text-sm text-red-300"
+                  >
+                    {stepError}
                   </p>
                 )}
               </form>

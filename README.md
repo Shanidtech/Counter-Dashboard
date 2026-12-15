@@ -10,6 +10,8 @@ A clean, responsive counter dashboard built with React and Vite. Use the control
 
 - Increase or decrease the counter by one.
 - Set a custom initial value with validation.
+- Set a custom positive whole-number step value.
+- Increase and decrease using the configured step.
 - Reset the counter to the configured initial value.
 - Responsive layout for mobile, tablet, and desktop screens.
 - Accessible button labels, keyboard focus styles, and an announced counter value.
@@ -71,10 +73,10 @@ react-counter-dashboard/
 
 ## React concepts demonstrated
 
-- **Component state:** `useState` stores the current count, configured initial value, input value, and validation feedback.
+- **Component state:** `useState` stores the current count, configured initial value, step value, input values, and validation feedback.
 - **Controlled components:** the initial-value input receives its value from React state and updates through `onChange`.
 - **Form validation:** the Apply action accepts safe whole numbers and rejects empty, decimal, or invalid input.
-- **Functional state updates:** increment and decrement receive the previous value, so each update is based on the latest state.
+- **Functional state updates:** increment and decrement receive the previous value, then add or subtract the current step.
 - **Event handling:** button clicks call small handler functions.
 - **Derived values:** the dashboard calculates the difference from the starting value during render.
 
@@ -83,17 +85,18 @@ react-counter-dashboard/
 ```jsx
 const [count, setCount] = useState(0);
 const [initialValue] = useState(0);
+const [step, setStep] = useState(1);
 
-const increment = () => setCount((prev) => prev + 1);
-const decrement = () => setCount((prev) => prev - 1);
+const increment = () => setCount((prev) => prev + step);
+const decrement = () => setCount((prev) => prev - step);
 const reset = () => setCount(initialValue);
 ```
 
-The functional updater form (`prev => ...`) makes each increment or decrement depend on the latest queued state. Reset uses the stored starting value. The counter intentionally uses in-memory React state only; it has no browser storage, API, or database integration.
+The functional updater form (`prev => ...`) makes each increment or decrement depend on the latest queued state. Reset uses the stored starting value. The step validation requires a positive safe integer, so a configured step can never be zero, negative, decimal, or unsafe. The counter intentionally uses in-memory React state only; it has no browser storage, API, or database integration.
 
 ## Possible future improvements
 
-- Add optional step sizes or minimum/maximum limits.
+- Add minimum and maximum limits.
 - Add focused component tests.
 
 ## Author
