@@ -1,31 +1,19 @@
 import {
   Activity,
-  TrendingUp,
   RotateCcw,
   Plus,
   Minus,
-  History,
   Settings,
   Zap,
-  X,
-  ArrowUpRight,
-  ArrowDownRight,
 } from "lucide-react";
 import { useState } from "react";
-
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
 
 function App() {
   const [count, setCount] = useState(0);
   const [initialValue, setInitialValue] = useState(0);
+  const [initialInput, setInitialInput] = useState("0");
+  const [initialError, setInitialError] = useState("");
+  const [settingsMessage, setSettingsMessage] = useState("");
 
   const increment = () => {
     setCount((prev) => prev + 1);
@@ -36,6 +24,35 @@ function App() {
   const reset = () => {
     setCount(initialValue);
   };
+
+  const handleInitialValueChange = (event) => {
+    setInitialInput(event.target.value);
+    setInitialError("");
+    setSettingsMessage("");
+  };
+
+  const applyInitialValue = (event) => {
+    event.preventDefault();
+
+    const trimmedValue = initialInput.trim();
+    const parsedValue = Number(trimmedValue);
+
+    if (
+      trimmedValue === "" ||
+      !/^-?\d+$/.test(trimmedValue) ||
+      !Number.isSafeInteger(parsedValue)
+    ) {
+      setInitialError("Enter a valid whole number, such as 10 or -5.");
+      setSettingsMessage("");
+      return;
+    }
+
+    setInitialValue(parsedValue);
+    setCount(parsedValue);
+    setInitialError("");
+    setSettingsMessage(`Initial value updated to ${parsedValue}.`);
+  };
+
   return (
     <>
       <div className="min-h-screen bg-[#09090f] text-white p-5 md:p-8">
@@ -69,21 +86,24 @@ function App() {
               <div className="flex gap-4 mt-8">
                 <button
                   onClick={increment}
-                  className="bg-purple-600 px-6 py-3 rounded-xl"
+                  className="inline-flex items-center gap-2 rounded-xl bg-purple-600 px-6 py-3 font-medium transition hover:bg-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-300"
                 >
+                  <Plus size={18} aria-hidden="true" />
                   Increase
                 </button>
 
                 <button
                   onClick={decrement}
-                  className="bg-white/10 px-6 py-3 rounded-xl"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-6 py-3 font-medium transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
+                  <Minus size={18} aria-hidden="true" />
                   Decrease
                 </button>
                 <button
                   onClick={reset}
-                  className="bg-red/10 px-6 py-3 rounded-xl"
+                  className="inline-flex items-center gap-2 rounded-xl bg-red-500/10 px-6 py-3 font-medium text-red-200 transition hover:bg-red-500/20 focus:outline-none focus:ring-2 focus:ring-red-300"
                 >
+                  <RotateCcw size={18} aria-hidden="true" />
                   Reset
                 </button>
               </div>
@@ -93,8 +113,54 @@ function App() {
               <Settings className="text-purple-400 mb-4" />
               <h3 className="font-semibold">Counter Settings</h3>
               <p className="text-gray-400 text-sm mt-2">
-                Customize your counter settings.
+                Choose the value used when the counter starts or resets.
               </p>
+
+              <form onSubmit={applyInitialValue} className="mt-5">
+                <label
+                  htmlFor="initial-value"
+                  className="mb-2 block text-sm font-medium text-gray-200"
+                >
+                  Custom initial value
+                </label>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <input
+                    id="initial-value"
+                    type="text"
+                    inputMode="numeric"
+                    value={initialInput}
+                    onChange={handleInitialValueChange}
+                    aria-describedby="initial-value-help initial-value-error"
+                    aria-invalid={Boolean(initialError)}
+                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-gray-500 focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30"
+                    placeholder="Enter a whole number"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 font-medium transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
+                  >
+                    <Zap size={17} aria-hidden="true" />
+                    Apply
+                  </button>
+                </div>
+                <p id="initial-value-help" className="mt-2 text-xs text-gray-500">
+                  Current configured initial value: {initialValue}
+                </p>
+                {initialError && (
+                  <p
+                    id="initial-value-error"
+                    role="alert"
+                    className="mt-2 text-sm text-red-300"
+                  >
+                    {initialError}
+                  </p>
+                )}
+                {settingsMessage && (
+                  <p role="status" className="mt-2 text-sm text-emerald-300">
+                    {settingsMessage}
+                  </p>
+                )}
+              </form>
             </div>
           </div>
         </div>

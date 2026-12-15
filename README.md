@@ -9,8 +9,8 @@ A clean, responsive counter dashboard built with React and Vite. Use the control
 ## Features
 
 - Increase or decrease the counter by one.
-- Reset the counter to its starting value.
-- View the starting value and the change from it.
+- Set a custom initial value with validation.
+- Reset the counter to the configured initial value.
 - Responsive layout for mobile, tablet, and desktop screens.
 - Accessible button labels, keyboard focus styles, and an announced counter value.
 - State is managed in React and is not saved between page visits.
@@ -71,7 +71,9 @@ react-counter-dashboard/
 
 ## React concepts demonstrated
 
-- **Component state:** `useState` stores the current count and its starting value.
+- **Component state:** `useState` stores the current count, configured initial value, input value, and validation feedback.
+- **Controlled components:** the initial-value input receives its value from React state and updates through `onChange`.
+- **Form validation:** the Apply action accepts safe whole numbers and rejects empty, decimal, or invalid input.
 - **Functional state updates:** increment and decrement receive the previous value, so each update is based on the latest state.
 - **Event handling:** button clicks call small handler functions.
 - **Derived values:** the dashboard calculates the difference from the starting value during render.
@@ -91,7 +93,6 @@ The functional updater form (`prev => ...`) makes each increment or decrement de
 
 ## Possible future improvements
 
-- Let the user choose a starting value.
 - Add optional step sizes or minimum/maximum limits.
 - Add focused component tests.
 
