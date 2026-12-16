@@ -9,6 +9,9 @@ import {
   Trash2,
   ArrowUpRight,
   ArrowDownRight,
+  Hash,
+  TrendingUp,
+  TrendingDown,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -27,6 +30,11 @@ function App() {
   const [limitsError, setLimitsError] = useState("");
   const [settingsMessage, setSettingsMessage] = useState("");
   const [history, setHistory] = useState([]);
+  const [statistics, setStatistics] = useState({
+    totalActions: 0,
+    highestValue: 0,
+    lowestValue: 0,
+  });
 
   const addHistoryEntry = (action, value) => {
     const entry = {
@@ -43,6 +51,15 @@ function App() {
     setHistory((previousHistory) => [entry, ...previousHistory]);
   };
 
+  const recordSuccessfulAction = (action, value) => {
+    addHistoryEntry(action, value);
+    setStatistics((previousStatistics) => ({
+      totalActions: previousStatistics.totalActions + 1,
+      highestValue: Math.max(previousStatistics.highestValue, value),
+      lowestValue: Math.min(previousStatistics.lowestValue, value),
+    }));
+  };
+
   const increment = () => {
     const nextCount = Math.min(maximum, count + step);
 
@@ -51,7 +68,7 @@ function App() {
     }
 
     setCount(nextCount);
-    addHistoryEntry("Increment", nextCount);
+    recordSuccessfulAction("Increment", nextCount);
   };
   const decrement = () => {
     const nextCount = Math.max(minimum, count - step);
@@ -61,11 +78,11 @@ function App() {
     }
 
     setCount(nextCount);
-    addHistoryEntry("Decrement", nextCount);
+    recordSuccessfulAction("Decrement", nextCount);
   };
   const reset = () => {
     setCount(initialValue);
-    addHistoryEntry("Reset", initialValue);
+    recordSuccessfulAction("Reset", initialValue);
   };
 
   const handleInitialValueChange = (event) => {
@@ -116,7 +133,7 @@ function App() {
 
     setInitialValue(parsedValue);
     setCount(parsedValue);
-    addHistoryEntry("Custom initial value", parsedValue);
+    recordSuccessfulAction("Custom initial value", parsedValue);
     setInitialError("");
     setSettingsMessage(`Initial value updated to ${parsedValue}.`);
   };
@@ -397,6 +414,56 @@ function App() {
               </form>
             </div>
           </div>
+
+          <section className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                label: "Current value",
+                value: count,
+                icon: Hash,
+                accent: "text-purple-300",
+              },
+              {
+                label: "Total actions",
+                value: statistics.totalActions,
+                icon: Activity,
+                accent: "text-blue-300",
+              },
+              {
+                label: "Highest value",
+                value: statistics.highestValue,
+                icon: TrendingUp,
+                accent: "text-emerald-300",
+              },
+              {
+                label: "Lowest value",
+                value: statistics.lowestValue,
+                icon: TrendingDown,
+                accent: "text-amber-300",
+              },
+            ].map((statistic) => {
+              const StatisticIcon = statistic.icon;
+
+              return (
+                <article
+                  key={statistic.label}
+                  className="rounded-3xl border border-white/10 bg-white/5 p-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-gray-400">{statistic.label}</p>
+                    <StatisticIcon
+                      className={statistic.accent}
+                      size={19}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="mt-4 text-3xl font-semibold text-white">
+                    {statistic.value}
+                  </p>
+                </article>
+              );
+            })}
+          </section>
 
           <section className="mt-5 rounded-3xl border border-white/10 bg-white/5 p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

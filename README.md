@@ -17,6 +17,7 @@ A clean, responsive counter dashboard built with React and Vite. Use the control
 - Reset the counter to the configured initial value.
 - Record successful counter actions in latest-first activity history.
 - Clear history or view an empty history state.
+- View current value, total actions, highest value, and lowest value statistics.
 - Responsive layout for mobile, tablet, and desktop screens.
 - Accessible button labels, keyboard focus styles, and an announced counter value.
 - State is managed in React and is not saved between page visits.
@@ -85,6 +86,8 @@ react-counter-dashboard/
 - **Arrays in React:** history is stored as an array of action objects.
 - **Immutable updates:** the spread operator prepends new history entries without mutating the previous array.
 - **Rendering lists:** `map()` displays each entry with a unique key, result, action name, and time.
+- **Derived versus stored state:** the current value is rendered from `count`, while an aggregate statistics state stays synchronized with every successful action.
+- **Statistics:** `Math.max()` and `Math.min()` update the highest and lowest values without scanning or mutating the history list.
 - **Event handling:** button clicks call small handler functions.
 - **Derived values:** the dashboard calculates the difference from the starting value during render.
 
@@ -97,6 +100,11 @@ const [step, setStep] = useState(1);
 const [minimum, setMinimum] = useState(0);
 const [maximum, setMaximum] = useState(100);
 const [history, setHistory] = useState([]);
+const [statistics, setStatistics] = useState({
+  totalActions: 0,
+  highestValue: 0,
+  lowestValue: 0,
+});
 
 const increment = () => {
   const nextCount = Math.min(maximum, count + step);
@@ -108,17 +116,27 @@ const decrement = () => {
 };
 const reset = () => setCount(initialValue);
 
-const addHistoryEntry = (entry) => {
+const addHistoryEntry = (action, value) => {
+  const entry = { action, value };
   setHistory((previousHistory) => [entry, ...previousHistory]);
+};
+
+const recordSuccessfulAction = (action, value) => {
+  addHistoryEntry(action, value);
+  setStatistics((previous) => ({
+    totalActions: previous.totalActions + 1,
+    highestValue: Math.max(previous.highestValue, value),
+    lowestValue: Math.min(previous.lowestValue, value),
+  }));
 };
 ```
 
-The history array is updated immutably with `[entry, ...previousHistory]`, so the newest action appears first. Each rendered history row uses a unique key. History is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
+The current value is already available in `count`, so it does not need a second copy. The statistics aggregate is updated in the same helper that records a successful action, keeping total, highest, and lowest values synchronized. Clearing visible history does not erase the statistics. All data is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
 
 ## Possible future improvements
 
 - Add focused component tests.
-- Add dashboard statistics and charts.
+- Add activity charts.
 
 ## Author
 
