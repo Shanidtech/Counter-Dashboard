@@ -18,6 +18,7 @@ A clean, responsive counter dashboard built with React and Vite. Use the control
 - Record successful counter actions in latest-first activity history.
 - Clear history or view an empty history state.
 - View current value, total actions, highest value, and lowest value statistics.
+- View the latest 12 successful values in a responsive activity line chart.
 - Responsive layout for mobile, tablet, and desktop screens.
 - Accessible button labels, keyboard focus styles, and an announced counter value.
 - State is managed in React and is not saved between page visits.
@@ -30,6 +31,7 @@ A clean, responsive counter dashboard built with React and Vite. Use the control
 - HTML5 and CSS3
 - React `useState` Hook
 - Lucide React icons
+- Recharts
 
 ## Run locally
 
@@ -88,6 +90,8 @@ react-counter-dashboard/
 - **Rendering lists:** `map()` displays each entry with a unique key, result, action name, and time.
 - **Derived versus stored state:** the current value is rendered from `count`, while an aggregate statistics state stays synchronized with every successful action.
 - **Statistics:** `Math.max()` and `Math.min()` update the highest and lowest values without scanning or mutating the history list.
+- **Data visualization:** Recharts `LineChart`, `ResponsiveContainer`, axes, grid, line, and tooltip turn counter data into a responsive chart.
+- **Chart data:** each successful action adds an object with a label and value, then keeps only the latest 12 points.
 - **Event handling:** button clicks call small handler functions.
 - **Derived values:** the dashboard calculates the difference from the starting value during render.
 
@@ -105,6 +109,7 @@ const [statistics, setStatistics] = useState({
   highestValue: 0,
   lowestValue: 0,
 });
+const [chartData, setChartData] = useState([{ name: "Start", value: 0 }]);
 
 const increment = () => {
   const nextCount = Math.min(maximum, count + step);
@@ -128,10 +133,14 @@ const recordSuccessfulAction = (action, value) => {
     highestValue: Math.max(previous.highestValue, value),
     lowestValue: Math.min(previous.lowestValue, value),
   }));
+  setChartData((previousData) => [
+    ...previousData,
+    { name: action, value },
+  ].slice(-12));
 };
 ```
 
-The current value is already available in `count`, so it does not need a second copy. The statistics aggregate is updated in the same helper that records a successful action, keeping total, highest, and lowest values synchronized. Clearing visible history does not erase the statistics. All data is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
+The current value is already available in `count`, so it does not need a second copy. The statistics aggregate is updated in the same helper that records a successful action, keeping total, highest, and lowest values synchronized. Chart data is also updated there and trimmed with `.slice(-12)`. Clearing visible history does not erase the statistics or chart. All data is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
 
 ## Possible future improvements
 
