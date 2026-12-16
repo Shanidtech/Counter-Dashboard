@@ -12,17 +12,22 @@ function App() {
   const [count, setCount] = useState(0);
   const [initialValue, setInitialValue] = useState(0);
   const [step, setStep] = useState(1);
+  const [minimum, setMinimum] = useState(0);
+  const [maximum, setMaximum] = useState(100);
   const [initialInput, setInitialInput] = useState("0");
   const [stepInput, setStepInput] = useState("1");
+  const [minimumInput, setMinimumInput] = useState("0");
+  const [maximumInput, setMaximumInput] = useState("100");
   const [initialError, setInitialError] = useState("");
   const [stepError, setStepError] = useState("");
+  const [limitsError, setLimitsError] = useState("");
   const [settingsMessage, setSettingsMessage] = useState("");
 
   const increment = () => {
-    setCount((prev) => prev + step);
+    setCount((prev) => Math.min(maximum, prev + step));
   };
   const decrement = () => {
-    setCount((prev) => prev - step);
+    setCount((prev) => Math.max(minimum, prev - step));
   };
   const reset = () => {
     setCount(initialValue);
@@ -40,6 +45,18 @@ function App() {
     setSettingsMessage("");
   };
 
+  const handleMinimumChange = (event) => {
+    setMinimumInput(event.target.value);
+    setLimitsError("");
+    setSettingsMessage("");
+  };
+
+  const handleMaximumChange = (event) => {
+    setMaximumInput(event.target.value);
+    setLimitsError("");
+    setSettingsMessage("");
+  };
+
   const applyInitialValue = (event) => {
     event.preventDefault();
 
@@ -51,7 +68,13 @@ function App() {
       !/^-?\d+$/.test(trimmedValue) ||
       !Number.isSafeInteger(parsedValue)
     ) {
-      setInitialError("Enter a valid whole number, such as 10 or -5.");
+      setInitialError("Enter a valid whole number within the active limits.");
+      setSettingsMessage("");
+      return;
+    }
+
+    if (parsedValue < minimum || parsedValue > maximum) {
+      setInitialError(`Enter a value between ${minimum} and ${maximum}.`);
       setSettingsMessage("");
       return;
     }
@@ -82,6 +105,48 @@ function App() {
     setStep(parsedValue);
     setStepError("");
     setSettingsMessage(`Step value updated to ${parsedValue}.`);
+  };
+
+  const applyLimits = (event) => {
+    event.preventDefault();
+
+    const trimmedMinimum = minimumInput.trim();
+    const trimmedMaximum = maximumInput.trim();
+    const parsedMinimum = Number(trimmedMinimum);
+    const parsedMaximum = Number(trimmedMaximum);
+
+    if (
+      trimmedMinimum === "" ||
+      !/^-?\d+$/.test(trimmedMinimum) ||
+      !Number.isSafeInteger(parsedMinimum) ||
+      trimmedMaximum === "" ||
+      !/^-?\d+$/.test(trimmedMaximum) ||
+      !Number.isSafeInteger(parsedMaximum)
+    ) {
+      setLimitsError("Minimum and maximum must be valid whole numbers.");
+      setSettingsMessage("");
+      return;
+    }
+
+    if (parsedMinimum > parsedMaximum) {
+      setLimitsError("Minimum must be less than or equal to maximum.");
+      setSettingsMessage("");
+      return;
+    }
+
+    if (initialValue < parsedMinimum || initialValue > parsedMaximum) {
+      setLimitsError(
+        `The configured initial value must be between ${parsedMinimum} and ${parsedMaximum}.`,
+      );
+      setSettingsMessage("");
+      return;
+    }
+
+    setMinimum(parsedMinimum);
+    setMaximum(parsedMaximum);
+    setCount((prev) => Math.min(parsedMaximum, Math.max(parsedMinimum, prev)));
+    setLimitsError("");
+    setSettingsMessage(`Limits updated to ${parsedMinimum}–${parsedMaximum}.`);
   };
 
   return (
@@ -230,6 +295,67 @@ function App() {
                     className="mt-2 text-sm text-red-300"
                   >
                     {stepError}
+                  </p>
+                )}
+              </form>
+
+              <form onSubmit={applyLimits} className="mt-6 border-t border-white/10 pt-5">
+                <p className="text-sm font-medium text-gray-200">Counter limits</p>
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="minimum-value"
+                      className="mb-2 block text-xs text-gray-400"
+                    >
+                      Minimum
+                    </label>
+                    <input
+                      id="minimum-value"
+                      type="text"
+                      inputMode="numeric"
+                      value={minimumInput}
+                      onChange={handleMinimumChange}
+                      aria-describedby="limits-help limits-error"
+                      aria-invalid={Boolean(limitsError)}
+                      className="w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-400/30"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="maximum-value"
+                      className="mb-2 block text-xs text-gray-400"
+                    >
+                      Maximum
+                    </label>
+                    <input
+                      id="maximum-value"
+                      type="text"
+                      inputMode="numeric"
+                      value={maximumInput}
+                      onChange={handleMaximumChange}
+                      aria-describedby="limits-help limits-error"
+                      aria-invalid={Boolean(limitsError)}
+                      className="w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-400/30"
+                    />
+                  </div>
+                </div>
+                <p id="limits-help" className="mt-2 text-xs text-gray-500">
+                  Active range: {minimum} to {maximum}. Values cannot cross these boundaries.
+                </p>
+                <button
+                  type="submit"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500/20 px-4 py-3 font-medium text-violet-100 transition hover:bg-violet-500/30 focus:outline-none focus:ring-2 focus:ring-violet-300"
+                >
+                  <Settings size={17} aria-hidden="true" />
+                  Apply limits
+                </button>
+                {limitsError && (
+                  <p
+                    id="limits-error"
+                    role="alert"
+                    className="mt-2 text-sm text-red-300"
+                  >
+                    {limitsError}
                   </p>
                 )}
               </form>
