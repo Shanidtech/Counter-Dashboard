@@ -15,6 +15,8 @@ A clean, responsive counter dashboard built with React and Vite. Use the control
 - Set minimum and maximum counter limits.
 - Prevent the counter from crossing its active boundaries.
 - Reset the counter to the configured initial value.
+- Record successful counter actions in latest-first activity history.
+- Clear history or view an empty history state.
 - Responsive layout for mobile, tablet, and desktop screens.
 - Accessible button labels, keyboard focus styles, and an announced counter value.
 - State is managed in React and is not saved between page visits.
@@ -78,8 +80,11 @@ react-counter-dashboard/
 - **Component state:** `useState` stores the current count, configured initial value, step value, minimum and maximum limits, input values, and validation feedback.
 - **Controlled components:** the initial-value input receives its value from React state and updates through `onChange`.
 - **Form validation:** the Apply action accepts safe whole numbers and rejects empty, decimal, or invalid input.
-- **Functional state updates:** increment and decrement receive the previous value, then add or subtract the current step.
+- **State updates:** increment and decrement calculate a bounded next value before updating the counter and history.
 - **Boundary logic:** `Math.min()` prevents values above the maximum and `Math.max()` prevents values below the minimum.
+- **Arrays in React:** history is stored as an array of action objects.
+- **Immutable updates:** the spread operator prepends new history entries without mutating the previous array.
+- **Rendering lists:** `map()` displays each entry with a unique key, result, action name, and time.
 - **Event handling:** button clicks call small handler functions.
 - **Derived values:** the dashboard calculates the difference from the starting value during render.
 
@@ -91,17 +96,29 @@ const [initialValue] = useState(0);
 const [step, setStep] = useState(1);
 const [minimum, setMinimum] = useState(0);
 const [maximum, setMaximum] = useState(100);
+const [history, setHistory] = useState([]);
 
-const increment = () => setCount((prev) => Math.min(maximum, prev + step));
-const decrement = () => setCount((prev) => Math.max(minimum, prev - step));
+const increment = () => {
+  const nextCount = Math.min(maximum, count + step);
+  if (nextCount !== count) setCount(nextCount);
+};
+const decrement = () => {
+  const nextCount = Math.max(minimum, count - step);
+  if (nextCount !== count) setCount(nextCount);
+};
 const reset = () => setCount(initialValue);
+
+const addHistoryEntry = (entry) => {
+  setHistory((previousHistory) => [entry, ...previousHistory]);
+};
 ```
 
-The functional updater form (`prev => ...`) makes each increment or decrement depend on the latest queued state. `Math.min()` and `Math.max()` enforce the active boundaries. Reset uses the stored starting value. The step validation requires a positive safe integer, so a configured step can never be zero, negative, decimal, or unsafe. The counter intentionally uses in-memory React state only; it has no browser storage, API, or database integration.
+The history array is updated immutably with `[entry, ...previousHistory]`, so the newest action appears first. Each rendered history row uses a unique key. History is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
 
 ## Possible future improvements
 
 - Add focused component tests.
+- Add dashboard statistics and charts.
 
 ## Author
 
