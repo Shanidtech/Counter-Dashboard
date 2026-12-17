@@ -66,7 +66,16 @@ react-counter-dashboard/
 │   ├── favicon.svg
 │   └── icons.svg
 ├── src/
-│   ├── App.css
+│   ├── components/
+│   │   ├── ActivityChart.jsx
+│   │   ├── CounterCard.jsx
+│   │   ├── Header.jsx
+│   │   ├── HistoryPanel.jsx
+│   │   ├── SettingsPanel.jsx
+│   │   ├── StatsCards.jsx
+│   │   └── Toast.jsx
+│   ├── hooks/
+│   │   └── useCounter.js
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
@@ -95,6 +104,10 @@ react-counter-dashboard/
 - **Chart data:** each successful action adds an object with a label and value, then keeps only the latest 12 points.
 - **Conditional rendering:** the toast is rendered only while a notification exists and changes appearance by type.
 - **Side effects:** `useEffect` starts an auto-dismiss timer and returns a cleanup function to clear it safely.
+- **Component composition:** `App` assembles focused components and passes the hook state through props.
+- **State ownership:** `useCounter` owns shared behavior, while presentational components receive data and callbacks.
+- **Custom Hooks:** `useCounter` packages reusable counter state, validation, history, statistics, chart data, and notifications.
+- **Lifting state up:** related dashboard components stay synchronized because their shared state lives in the hook used by `App`.
 - **Event handling:** button clicks call small handler functions.
 - **Derived values:** the dashboard calculates the difference from the starting value during render.
 
@@ -150,7 +163,7 @@ const recordSuccessfulAction = (action, value) => {
 };
 ```
 
-The current value is already available in `count`, so it does not need a second copy. The statistics aggregate is updated in the same helper that records a successful action, keeping total, highest, and lowest values synchronized. Chart data is also updated there and trimmed with `.slice(-12)`. Toast timing is a side effect, so `useEffect` owns the timer and cleanup. Clearing visible history does not erase the statistics or chart. All data is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
+The current value is already available in `count`, so it does not need a second copy. The custom `useCounter` hook owns the shared state and exposes a small API of values and callbacks to the components. The statistics aggregate is updated in the same helper that records a successful action, keeping total, highest, and lowest values synchronized. Chart data is also updated there and trimmed with `.slice(-12)`. Toast timing is a side effect, so `useEffect` owns the timer and cleanup. Clearing visible history does not erase the statistics or chart. All data is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
 
 ## Possible future improvements
 
