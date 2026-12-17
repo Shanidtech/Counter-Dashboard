@@ -19,6 +19,7 @@ A clean, responsive counter dashboard built with React and Vite. Use the control
 - Clear history or view an empty history state.
 - View current value, total actions, highest value, and lowest value statistics.
 - View the latest 12 successful values in a responsive activity line chart.
+- Show success, warning, and error toast notifications with manual close and auto-dismiss.
 - Responsive layout for mobile, tablet, and desktop screens.
 - Accessible button labels, keyboard focus styles, and an announced counter value.
 - State is managed in React and is not saved between page visits.
@@ -92,6 +93,8 @@ react-counter-dashboard/
 - **Statistics:** `Math.max()` and `Math.min()` update the highest and lowest values without scanning or mutating the history list.
 - **Data visualization:** Recharts `LineChart`, `ResponsiveContainer`, axes, grid, line, and tooltip turn counter data into a responsive chart.
 - **Chart data:** each successful action adds an object with a label and value, then keeps only the latest 12 points.
+- **Conditional rendering:** the toast is rendered only while a notification exists and changes appearance by type.
+- **Side effects:** `useEffect` starts an auto-dismiss timer and returns a cleanup function to clear it safely.
 - **Event handling:** button clicks call small handler functions.
 - **Derived values:** the dashboard calculates the difference from the starting value during render.
 
@@ -110,6 +113,13 @@ const [statistics, setStatistics] = useState({
   lowestValue: 0,
 });
 const [chartData, setChartData] = useState([{ name: "Start", value: 0 }]);
+const [toast, setToast] = useState(null);
+
+useEffect(() => {
+  if (!toast) return undefined;
+  const timeoutId = setTimeout(() => setToast(null), 3500);
+  return () => clearTimeout(timeoutId);
+}, [toast]);
 
 const increment = () => {
   const nextCount = Math.min(maximum, count + step);
@@ -140,12 +150,13 @@ const recordSuccessfulAction = (action, value) => {
 };
 ```
 
-The current value is already available in `count`, so it does not need a second copy. The statistics aggregate is updated in the same helper that records a successful action, keeping total, highest, and lowest values synchronized. Chart data is also updated there and trimmed with `.slice(-12)`. Clearing visible history does not erase the statistics or chart. All data is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
+The current value is already available in `count`, so it does not need a second copy. The statistics aggregate is updated in the same helper that records a successful action, keeping total, highest, and lowest values synchronized. Chart data is also updated there and trimmed with `.slice(-12)`. Toast timing is a side effect, so `useEffect` owns the timer and cleanup. Clearing visible history does not erase the statistics or chart. All data is intentionally stored only in React `useState`; it resets when the page refreshes and does not use browser storage.
 
 ## Possible future improvements
 
 - Add focused component tests.
 - Add activity charts.
+- Organize the dashboard into reusable components.
 
 ## Author
 

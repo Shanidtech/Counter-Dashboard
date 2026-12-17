@@ -12,8 +12,11 @@ import {
   Hash,
   TrendingUp,
   TrendingDown,
+  CheckCircle2,
+  AlertTriangle,
+  X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -45,6 +48,23 @@ function App() {
     lowestValue: 0,
   });
   const [chartData, setChartData] = useState([{ name: "Start", value: 0 }]);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (type, message) => {
+    setToast({ type, message });
+  };
+
+  useEffect(() => {
+    if (!toast) {
+      return undefined;
+    }
+
+    const timeoutId = setTimeout(() => {
+      setToast(null);
+    }, 3500);
+
+    return () => clearTimeout(timeoutId);
+  }, [toast]);
 
   const addHistoryEntry = (action, value) => {
     const entry = {
@@ -72,12 +92,14 @@ function App() {
       ...previousData,
       { name: action, value },
     ].slice(-12));
+    showToast("success", `${action} successful. Counter is now ${value}.`);
   };
 
   const increment = () => {
     const nextCount = Math.min(maximum, count + step);
 
     if (nextCount === count) {
+      showToast("warning", `The counter is already at its maximum of ${maximum}.`);
       return;
     }
 
@@ -88,6 +110,7 @@ function App() {
     const nextCount = Math.max(minimum, count - step);
 
     if (nextCount === count) {
+      showToast("warning", `The counter is already at its minimum of ${minimum}.`);
       return;
     }
 
@@ -136,12 +159,14 @@ function App() {
     ) {
       setInitialError("Enter a valid whole number within the active limits.");
       setSettingsMessage("");
+      showToast("error", "Initial value must be a valid whole number.");
       return;
     }
 
     if (parsedValue < minimum || parsedValue > maximum) {
       setInitialError(`Enter a value between ${minimum} and ${maximum}.`);
       setSettingsMessage("");
+      showToast("error", `Initial value must be between ${minimum} and ${maximum}.`);
       return;
     }
 
@@ -166,12 +191,14 @@ function App() {
     ) {
       setStepError("Enter a positive whole number, such as 1 or 5.");
       setSettingsMessage("");
+      showToast("error", "Step must be a positive whole number.");
       return;
     }
 
     setStep(parsedValue);
     setStepError("");
     setSettingsMessage(`Step value updated to ${parsedValue}.`);
+    showToast("success", `Step value updated to ${parsedValue}.`);
   };
 
   const applyLimits = (event) => {
@@ -192,12 +219,14 @@ function App() {
     ) {
       setLimitsError("Minimum and maximum must be valid whole numbers.");
       setSettingsMessage("");
+      showToast("error", "Minimum and maximum must be whole numbers.");
       return;
     }
 
     if (parsedMinimum > parsedMaximum) {
       setLimitsError("Minimum must be less than or equal to maximum.");
       setSettingsMessage("");
+      showToast("error", "Minimum cannot be greater than maximum.");
       return;
     }
 
@@ -206,6 +235,7 @@ function App() {
         `The configured initial value must be between ${parsedMinimum} and ${parsedMaximum}.`,
       );
       setSettingsMessage("");
+      showToast("error", "Limits would exclude the configured initial value.");
       return;
     }
 
@@ -214,10 +244,48 @@ function App() {
     setCount((prev) => Math.min(parsedMaximum, Math.max(parsedMinimum, prev)));
     setLimitsError("");
     setSettingsMessage(`Limits updated to ${parsedMinimum}–${parsedMaximum}.`);
+    showToast("success", `Limits updated to ${parsedMinimum}–${parsedMaximum}.`);
   };
+
+  const toastAppearance = {
+    success: {
+      icon: CheckCircle2,
+      container: "border-emerald-400/30 bg-emerald-500/15 text-emerald-100",
+    },
+    warning: {
+      icon: AlertTriangle,
+      container: "border-amber-400/30 bg-amber-500/15 text-amber-100",
+    },
+    error: {
+      icon: AlertTriangle,
+      container: "border-red-400/30 bg-red-500/15 text-red-100",
+    },
+  };
+  const activeToastAppearance = toast
+    ? toastAppearance[toast.type] ?? toastAppearance.error
+    : null;
+  const ToastIcon = activeToastAppearance?.icon;
 
   return (
     <>
+      {toast && activeToastAppearance && (
+        <div
+          role={toast.type === "error" ? "alert" : "status"}
+          aria-live="polite"
+          className={`fixed right-5 top-5 z-50 flex max-w-sm items-start gap-3 rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur ${activeToastAppearance.container}`}
+        >
+          <ToastIcon size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <p className="flex-1 text-sm font-medium">{toast.message}</p>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Close notification"
+            className="rounded-lg p-1 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <div className="min-h-screen bg-[#09090f] text-white p-5 md:p-8">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
@@ -544,7 +612,10 @@ function App() {
               </div>
               <button
                 type="button"
-                onClick={() => setHistory([])}
+                onClick={() => {
+                  setHistory([]);
+                  showToast("success", "Activity history cleared.");
+                }}
                 disabled={history.length === 0}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-sm font-medium transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 disabled:cursor-not-allowed disabled:opacity-40"
               >
